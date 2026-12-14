@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <DisableTransitiveFrameworkReferenceDownloads>true</DisableTransitiveFrameworkReferenceDownloads>
+    <UpstreamRoot Condition="'$(UpstreamRoot)' == ''">$(MSBuildThisFileDirectory)../../../Aspose.Imaging.Foss</UpstreamRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(UpstreamRoot)/src/Aspose.Imaging.Foss/**/*.cs"
+             Exclude="$(UpstreamRoot)/src/Aspose.Imaging.Foss/obj/**;$(UpstreamRoot)/src/Aspose.Imaging.Foss/bin/**" />
+    <Compile Include="$(UpstreamRoot)/tests/Aspose.Imaging.Foss.Tests/ByteBuilder.cs;$(UpstreamRoot)/tests/Aspose.Imaging.Foss.Tests/SampleImages.cs" />
+    <None Include="$(UpstreamRoot)/tests/Aspose.Imaging.Foss.Tests/TestData/animation.png"
+          Link="animation.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

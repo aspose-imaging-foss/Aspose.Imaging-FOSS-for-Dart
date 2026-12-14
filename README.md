@@ -1,0 +1,66 @@
+# Aspose.Imaging FOSS for Dart
+
+A pure Dart port of the C# ImageProbe for reading image metadata from headers. The first milestone supports PNG, including APNG frame counts. The package uses only Dart SDK libraries and accepts bytes on native and web targets.
+
+## Using the local package
+
+Add a path dependency in your application's `pubspec.yaml` when the two repositories share a parent directory.
+
+```yaml
+dependencies:
+  aspose_imaging_foss:
+    path: ../Aspose.Imaging-FOSS-for-Dart
+```
+
+```dart
+import 'dart:typed_data';
+import 'package:aspose_imaging_foss/aspose_imaging_foss.dart';
+
+void inspect(Uint8List bytes) {
+  final info = ImageProbe.probe(bytes);
+  print([info.format.name, info.width, info.height, info.bitDepth, info.frameCount]);
+}
+```
+
+Use `ImageProbe.detectFormat(bytes)` for signature detection alone. Unrecognized input returns `ImageFormat.unknown`. A recognized signature can survive a truncated header; individual metadata fields are nullable. For PNG, bit depth is per sample. An IDAT chunk indicates a single frame unless an earlier acTL chunk provides the APNG frame count.
+
+## Porting milestones
+
+| Stage | Deliverable |
+| --- | --- |
+| 1 (implemented) | Byte-array API, PNG/APNG, C# reference fixtures and portable parity checks |
+| 2 | BMP, ICO and PSD headers, including legacy BMP size fields |
+| 3 | JPEG marker traversal and GIF frame counting |
+| 4 | WebP variants and animation frames |
+| 5 | TIFF byte orders, dimensions and multipage IFD traversal |
+| 6 | EMF and WMF bounds and DjVu page metadata |
+| 7 | DICOM transfer syntaxes and pixel metadata |
+| 8 | AVIF and HEIC container boxes and primary-image properties |
+| 9 | File and stream entry points, asynchronous reads and Flutter integration examples |
+| 10 | Full differential corpus, browser and VM CI, and release packaging |
+
+The format enum includes all 14 upstream formats so callers can use the same names throughout the port. Only completed milestones contribute handlers.
+
+## Verification
+
+```sh
+dart pub get --offline
+dart analyze
+dart run test/reference_test.dart
+```
+
+The test runs each implemented case against a byte array and a view with a nonzero offset. Fixtures for upcoming handlers are retained and counted separately. To run the same checks through the JavaScript backend:
+
+```sh
+mkdir -p build
+dart compile js test/reference_test.dart -o build/reference.js
+node build/reference.js
+```
+
+Reference inputs and expected values come from the [C# implementation](https://github.com/aspose-imaging-foss/Aspose.Imaging-FOSS-for-.NET/tree/0f8899ff8372f6fd5b0d374a1c6b532b7c4cf92f). To regenerate them, place a checkout at that revision in the sibling directory `Aspose.Imaging.Foss` and use the .NET 10 SDK:
+
+```sh
+dotnet run --project tool/reference -- test/fixtures/reference.dart
+```
+
+Licensed under the [MIT License](LICENSE).
