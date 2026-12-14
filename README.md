@@ -1,6 +1,6 @@
 # Aspose.Imaging FOSS for Dart
 
-A pure Dart port of the C# ImageProbe for reading image metadata from headers. The first milestone supports PNG, including APNG frame counts. The package uses only Dart SDK libraries and accepts bytes on native and web targets.
+A pure Dart port of the C# ImageProbe for reading image metadata from PNG (including APNG), BMP, ICO and PSD headers. The package uses only Dart SDK libraries and accepts bytes on native and web targets.
 
 ## Using the local package
 
@@ -22,14 +22,19 @@ void inspect(Uint8List bytes) {
 }
 ```
 
-Use `ImageProbe.detectFormat(bytes)` for signature detection alone. Unrecognized input returns `ImageFormat.unknown`. A recognized signature can survive a truncated header; individual metadata fields are nullable. For PNG, bit depth is per sample. An IDAT chunk indicates a single frame unless an earlier acTL chunk provides the APNG frame count.
+Use `ImageProbe.detectFormat(bytes)` for signature detection alone. Unrecognized input returns `ImageFormat.unknown`. A truncated header can still identify the format. Unavailable metadata fields are null.
+
+- PNG reports bit depth per sample. An IDAT chunk indicates a single frame unless an earlier acTL chunk provides the APNG frame count.
+- BMP detection checks the DIB header size. OS/2 core headers use unsigned 16-bit dimensions. Top-down bitmaps report a positive height.
+- ICO reports the dimensions and bit depth of the first directory entry. A zero dimension represents 256 pixels. The frame count is the number of entries.
+- PSD reports the canvas dimensions and bit depth per channel.
 
 ## Porting milestones
 
 | Stage | Deliverable |
 | --- | --- |
 | 1 (implemented) | Byte-array API, PNG/APNG, C# reference fixtures and portable parity checks |
-| 2 | BMP, ICO and PSD headers, including legacy BMP size fields |
+| 2 (implemented) | BMP, ICO and PSD headers, including legacy BMP size fields |
 | 3 | JPEG marker traversal and GIF frame counting |
 | 4 | WebP variants and animation frames |
 | 5 | TIFF byte orders, dimensions and multipage IFD traversal |

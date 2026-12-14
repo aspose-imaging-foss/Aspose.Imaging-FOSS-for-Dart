@@ -6,7 +6,13 @@ import 'package:aspose_imaging_foss/aspose_imaging_foss.dart';
 import 'fixtures/reference.dart';
 
 void main() {
-  const implemented = {ImageFormat.unknown, ImageFormat.png};
+  const implemented = {
+    ImageFormat.unknown,
+    ImageFormat.png,
+    ImageFormat.bmp,
+    ImageFormat.ico,
+    ImageFormat.psd,
+  };
   final covered = <ImageFormat>{};
   var checked = 0;
   for (final sample in referenceCases) {
