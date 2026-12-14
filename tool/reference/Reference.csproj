@@ -12,5 +12,7 @@
     <Compile Include="$(UpstreamRoot)/tests/Aspose.Imaging.Foss.Tests/ByteBuilder.cs;$(UpstreamRoot)/tests/Aspose.Imaging.Foss.Tests/SampleImages.cs" />
     <None Include="$(UpstreamRoot)/tests/Aspose.Imaging.Foss.Tests/TestData/animation.png"
           Link="animation.png" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(UpstreamRoot)/tests/Aspose.Imaging.Foss.Tests/TestData/animation.webp"
+          Link="animation.webp" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

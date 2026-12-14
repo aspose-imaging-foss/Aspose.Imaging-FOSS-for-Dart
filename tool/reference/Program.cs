@@ -58,7 +58,7 @@ var cases = new List<(string Name, byte[] Data)> {
     ("gif-truncated-extension", [.. gif[..27], 0x21, 0xfe, 255, .. gif[27..]]),
     ("gif-truncated-global-table", [.. gif[..10], 0x87, .. gif[11..]]),
     ("gif-truncated-local-table", [.. gif[..22], 0x87, .. gif[23..]]),
-    ("webp", WebPLossless(84, 64)), ("tiff", TiffWithPages(85, 65, 8, 2)),
+    ("tiff", TiffWithPages(85, 65, 8, 2)),
     ("emf", Emf(87, 67)), ("wmf", Wmf(88, 68)),
     ("dicom", DicomWithPixelInfo(89, 69, 16)), ("djvu", DjVu(90, 70)),
     ("avif", Avif(91, 71)), ("heic", Heic(92, 72))
@@ -74,9 +74,11 @@ foreach (uint size in new uint[] { 11, 13, 15, 16, 17, 40, 52, 56, 63, 64, 65, 1
     System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(bmp.AsSpan(14), size);
     cases.Add(($"bmp-dib-{size}", bmp));
 }
+cases.AddRange(WebPCases.Create());
 foreach (var (name, data) in cases.ToArray())
 {
-    if (name is not ("png" or "bmp" or "bmp-core" or "ico" or "psd" or "jpeg" or "gif")) continue;
+    if (name is not ("png" or "bmp" or "bmp-core" or "ico" or "psd" or "jpeg" or "gif"
+        or "webp-lossy" or "webp-lossless" or "webp-extended")) continue;
     for (int n = 1; n < data.Length; n++) cases.Add(($"{name}-prefix-{n}", data[..n]));
 }
 

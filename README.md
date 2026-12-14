@@ -1,6 +1,6 @@
 # Aspose.Imaging FOSS for Dart
 
-A pure Dart port of the C# ImageProbe for reading image metadata from PNG (including APNG), JPEG, GIF, BMP, ICO and PSD headers. The package uses only Dart SDK libraries and accepts bytes on native and web targets.
+A pure Dart port of the C# ImageProbe for reading image metadata from PNG (including APNG), JPEG, GIF, BMP, WebP, ICO and PSD headers. The package uses only Dart SDK libraries and accepts bytes on native and web targets.
 
 ## Using the local package
 
@@ -28,6 +28,7 @@ Use `ImageProbe.detectFormat(bytes)` for signature detection alone. Unrecognized
 - JPEG reports dimensions and sample precision from the first start-of-frame marker before scan data. A height deferred to a later DNL marker is null.
 - GIF87a and GIF89a report the logical screen dimensions. Each complete image descriptor counts as a frame, even if the image data is truncated. Frame count is null until the first complete descriptor. Bit depth is null.
 - BMP detection checks the DIB header size. OS/2 core headers use unsigned 16-bit dimensions. Top-down bitmaps report a positive height.
+- WebP reports dimensions for VP8, VP8L and VP8X. Animated files use the canvas size and the number of frame chunks inside the declared RIFF boundary. An incomplete animation keeps its canvas dimensions and returns a null frame count. Bit depth is null.
 - ICO reports the dimensions and bit depth of the first directory entry. A zero dimension represents 256 pixels. The frame count is the number of entries.
 - PSD reports the canvas dimensions and bit depth per channel.
 
@@ -38,7 +39,7 @@ Use `ImageProbe.detectFormat(bytes)` for signature detection alone. Unrecognized
 | 1 (implemented) | Byte-array API, PNG/APNG, C# reference fixtures and portable parity checks |
 | 2 (implemented) | BMP, ICO and PSD headers, including legacy BMP size fields |
 | 3 (implemented) | JPEG marker traversal and GIF frame counting |
-| 4 | WebP variants and animation frames |
+| 4 (implemented) | WebP variants and animation frames |
 | 5 | TIFF byte orders, dimensions and multipage IFD traversal |
 | 6 | EMF and WMF bounds and DjVu page metadata |
 | 7 | DICOM transfer syntaxes and pixel metadata |

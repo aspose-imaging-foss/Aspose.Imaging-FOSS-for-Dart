@@ -7,6 +7,7 @@ import 'image_info.dart';
 import 'jpeg.dart';
 import 'png.dart';
 import 'psd.dart';
+import 'webp.dart';
 
 abstract final class ImageProbe {
   /// Identifies the format from its signature within [bytes].
@@ -18,6 +19,7 @@ abstract final class ImageProbe {
     if (hasJpegSignature(data)) return ImageFormat.jpeg;
     if (hasGifSignature(data)) return ImageFormat.gif;
     if (hasBmpSignature(data)) return ImageFormat.bmp;
+    if (hasWebPSignature(data)) return ImageFormat.webp;
     if (hasIcoSignature(data)) return ImageFormat.ico;
     if (hasPsdSignature(data)) return ImageFormat.psd;
     return ImageFormat.unknown;
@@ -31,6 +33,7 @@ abstract final class ImageProbe {
       ImageFormat.jpeg => probeJpeg(data),
       ImageFormat.gif => probeGif(data),
       ImageFormat.bmp => probeBmp(data),
+      ImageFormat.webp => probeWebP(data),
       ImageFormat.ico => probeIco(data),
       ImageFormat.psd => probePsd(data),
       _ => const ImageInfo(ImageFormat.unknown),

@@ -12,6 +12,7 @@ void main() {
     ImageFormat.jpeg,
     ImageFormat.gif,
     ImageFormat.bmp,
+    ImageFormat.webp,
     ImageFormat.ico,
     ImageFormat.psd,
   };
