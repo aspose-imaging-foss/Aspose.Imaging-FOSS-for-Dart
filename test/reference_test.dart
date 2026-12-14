@@ -9,6 +9,8 @@ void main() {
   const implemented = {
     ImageFormat.unknown,
     ImageFormat.png,
+    ImageFormat.jpeg,
+    ImageFormat.gif,
     ImageFormat.bmp,
     ImageFormat.ico,
     ImageFormat.psd,

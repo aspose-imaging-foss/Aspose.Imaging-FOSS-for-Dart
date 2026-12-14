@@ -1,8 +1,10 @@
 import 'dart:typed_data';
 
 import 'bmp.dart';
+import 'gif.dart';
 import 'ico.dart';
 import 'image_info.dart';
+import 'jpeg.dart';
 import 'png.dart';
 import 'psd.dart';
 
@@ -13,6 +15,8 @@ abstract final class ImageProbe {
 
   static ImageFormat _detectFormat(ByteData data) {
     if (hasPngSignature(data)) return ImageFormat.png;
+    if (hasJpegSignature(data)) return ImageFormat.jpeg;
+    if (hasGifSignature(data)) return ImageFormat.gif;
     if (hasBmpSignature(data)) return ImageFormat.bmp;
     if (hasIcoSignature(data)) return ImageFormat.ico;
     if (hasPsdSignature(data)) return ImageFormat.psd;
@@ -24,6 +28,8 @@ abstract final class ImageProbe {
     final data = ByteData.sublistView(bytes);
     return switch (_detectFormat(data)) {
       ImageFormat.png => probePng(data),
+      ImageFormat.jpeg => probeJpeg(data),
+      ImageFormat.gif => probeGif(data),
       ImageFormat.bmp => probeBmp(data),
       ImageFormat.ico => probeIco(data),
       ImageFormat.psd => probePsd(data),
