@@ -16,6 +16,9 @@ void main() {
     ImageFormat.ico,
     ImageFormat.tiff,
     ImageFormat.psd,
+    ImageFormat.emf,
+    ImageFormat.wmf,
+    ImageFormat.djvu,
   };
   final covered = <ImageFormat>{};
   var checked = 0;
@@ -53,8 +56,28 @@ void main() {
         'Missing C# fixtures for ${ImageFormat.values.toSet().difference(covered)}');
   }
   _checkTiffDirectoryLimit();
+  _checkPlaceableWmf();
   print('$checked C# cases passed with byte arrays and offset views; '
       '${referenceCases.length - checked} cases reserved for later formats.');
+}
+
+void _checkPlaceableWmf() {
+  // LibreOffice writes the placeable key in little-endian order. The C#
+  // reference only recognizes the reversed key, so verify this header separately.
+  final header = base64Decode('183GmgAAAAAAAM0VDQvsCQAAAAA9QA==');
+  for (var length = 0; length <= header.length; length++) {
+    final bytes = Uint8List.sublistView(header, 0, length);
+    final info = ImageProbe.probe(bytes);
+    final format = length < 6 ? ImageFormat.unknown : ImageFormat.wmf;
+    final dimensions = (info.width, info.height, info.frameCount);
+    final expected = length < 16 ? (null, null, null) : (210, 106, 1);
+    if (ImageProbe.detectFormat(bytes) != format ||
+        info.format != format ||
+        dimensions != expected ||
+        info.bitDepth != null) {
+      throw StateError('Unexpected placeable WMF result at length $length');
+    }
+  }
 }
 
 void _checkTiffDirectoryLimit() {

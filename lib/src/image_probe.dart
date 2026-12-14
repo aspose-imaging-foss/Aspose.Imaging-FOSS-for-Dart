@@ -1,6 +1,8 @@
 import 'dart:typed_data';
 
 import 'bmp.dart';
+import 'djvu.dart';
+import 'emf.dart';
 import 'gif.dart';
 import 'ico.dart';
 import 'image_info.dart';
@@ -9,6 +11,7 @@ import 'png.dart';
 import 'psd.dart';
 import 'tiff.dart';
 import 'webp.dart';
+import 'wmf.dart';
 
 abstract final class ImageProbe {
   /// Identifies the format from its signature within [bytes].
@@ -24,6 +27,9 @@ abstract final class ImageProbe {
     if (hasIcoSignature(data)) return ImageFormat.ico;
     if (hasTiffSignature(data)) return ImageFormat.tiff;
     if (hasPsdSignature(data)) return ImageFormat.psd;
+    if (hasEmfSignature(data)) return ImageFormat.emf;
+    if (hasWmfSignature(data)) return ImageFormat.wmf;
+    if (hasDjVuSignature(data)) return ImageFormat.djvu;
     return ImageFormat.unknown;
   }
 
@@ -39,6 +45,9 @@ abstract final class ImageProbe {
       ImageFormat.ico => probeIco(data),
       ImageFormat.tiff => probeTiff(data),
       ImageFormat.psd => probePsd(data),
+      ImageFormat.emf => probeEmf(data),
+      ImageFormat.wmf => probeWmf(data),
+      ImageFormat.djvu => probeDjVu(data),
       _ => const ImageInfo(ImageFormat.unknown),
     };
   }

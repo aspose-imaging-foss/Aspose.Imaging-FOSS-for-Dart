@@ -76,10 +76,13 @@ foreach (uint size in new uint[] { 11, 13, 15, 16, 17, 40, 52, 56, 63, 64, 65, 1
 }
 cases.AddRange(WebPCases.Create());
 cases.AddRange(TiffCases.Create());
+cases.AddRange(MetafileCases.Create());
+cases.AddRange(DjVuCases.Create());
 foreach (var (name, data) in cases.ToArray())
 {
     if (name is not ("png" or "bmp" or "bmp-core" or "ico" or "psd" or "jpeg" or "gif"
-        or "webp-lossy" or "webp-lossless" or "webp-extended" or "tiff" or "tiff-big-endian")) continue;
+        or "webp-lossy" or "webp-lossless" or "webp-extended" or "tiff" or "tiff-big-endian"
+        or "emf" or "wmf" or "djvu" or "djvm")) continue;
     for (int n = 1; n < data.Length; n++) cases.Add(($"{name}-prefix-{n}", data[..n]));
 }
 
