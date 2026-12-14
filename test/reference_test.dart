@@ -14,6 +14,7 @@ void main() {
     ImageFormat.bmp,
     ImageFormat.webp,
     ImageFormat.ico,
+    ImageFormat.tiff,
     ImageFormat.psd,
   };
   final covered = <ImageFormat>{};
@@ -51,6 +52,28 @@ void main() {
     throw StateError(
         'Missing C# fixtures for ${ImageFormat.values.toSet().difference(covered)}');
   }
+  _checkTiffDirectoryLimit();
   print('$checked C# cases passed with byte arrays and offset views; '
       '${referenceCases.length - checked} cases reserved for later formats.');
+}
+
+void _checkTiffDirectoryLimit() {
+  // Match TiffWithMaximalIfdChain without embedding a megabyte of fixture data.
+  // Each directory starts four bytes later, so the large entry tables overlap.
+  const directories = 65537;
+  const pointerOffset = 2 + 65535 * 12;
+  final data = ByteData(8 + directories * 4 + pointerOffset);
+  data.setUint32(0, 0x49492a00);
+  data.setUint32(4, 8, Endian.little);
+  for (var i = 0; i < directories; i++) {
+    final offset = 8 + i * 4;
+    data.setUint16(offset, 65535, Endian.little);
+    final next = i + 1 == directories ? 0 : offset + 4;
+    data.setUint32(offset + pointerOffset, next, Endian.little);
+  }
+  final info = ImageProbe.probe(Uint8List.sublistView(data));
+  if (info.frameCount != 65536) {
+    throw StateError(
+        'Expected TIFF directory limit of 65536, got ${info.frameCount}');
+  }
 }

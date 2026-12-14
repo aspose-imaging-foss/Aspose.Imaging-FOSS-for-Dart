@@ -75,10 +75,11 @@ foreach (uint size in new uint[] { 11, 13, 15, 16, 17, 40, 52, 56, 63, 64, 65, 1
     cases.Add(($"bmp-dib-{size}", bmp));
 }
 cases.AddRange(WebPCases.Create());
+cases.AddRange(TiffCases.Create());
 foreach (var (name, data) in cases.ToArray())
 {
     if (name is not ("png" or "bmp" or "bmp-core" or "ico" or "psd" or "jpeg" or "gif"
-        or "webp-lossy" or "webp-lossless" or "webp-extended")) continue;
+        or "webp-lossy" or "webp-lossless" or "webp-extended" or "tiff" or "tiff-big-endian")) continue;
     for (int n = 1; n < data.Length; n++) cases.Add(($"{name}-prefix-{n}", data[..n]));
 }
 

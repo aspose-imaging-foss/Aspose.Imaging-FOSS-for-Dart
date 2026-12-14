@@ -7,6 +7,7 @@ import 'image_info.dart';
 import 'jpeg.dart';
 import 'png.dart';
 import 'psd.dart';
+import 'tiff.dart';
 import 'webp.dart';
 
 abstract final class ImageProbe {
@@ -21,6 +22,7 @@ abstract final class ImageProbe {
     if (hasBmpSignature(data)) return ImageFormat.bmp;
     if (hasWebPSignature(data)) return ImageFormat.webp;
     if (hasIcoSignature(data)) return ImageFormat.ico;
+    if (hasTiffSignature(data)) return ImageFormat.tiff;
     if (hasPsdSignature(data)) return ImageFormat.psd;
     return ImageFormat.unknown;
   }
@@ -35,6 +37,7 @@ abstract final class ImageProbe {
       ImageFormat.bmp => probeBmp(data),
       ImageFormat.webp => probeWebP(data),
       ImageFormat.ico => probeIco(data),
+      ImageFormat.tiff => probeTiff(data),
       ImageFormat.psd => probePsd(data),
       _ => const ImageInfo(ImageFormat.unknown),
     };

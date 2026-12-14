@@ -1,6 +1,6 @@
 # Aspose.Imaging FOSS for Dart
 
-A pure Dart port of the C# ImageProbe for reading image metadata from PNG (including APNG), JPEG, GIF, BMP, WebP, ICO and PSD headers. The package uses only Dart SDK libraries and accepts bytes on native and web targets.
+A pure Dart port of the C# ImageProbe for reading image metadata from PNG (including APNG), JPEG, GIF, BMP, WebP, ICO, TIFF and PSD headers. The package uses only Dart SDK libraries and accepts bytes on native and web targets.
 
 ## Using the local package
 
@@ -30,6 +30,7 @@ Use `ImageProbe.detectFormat(bytes)` for signature detection alone. Unrecognized
 - BMP detection checks the DIB header size. OS/2 core headers use unsigned 16-bit dimensions. Top-down bitmaps report a positive height.
 - WebP reports dimensions for VP8, VP8L and VP8X. Animated files use the canvas size and the number of frame chunks inside the declared RIFF boundary. An incomplete animation keeps its canvas dimensions and returns a null frame count. Bit depth is null.
 - ICO reports the dimensions and bit depth of the first directory entry. A zero dimension represents 256 pixels. The frame count is the number of entries.
+- Classic TIFF supports both byte orders. Dimensions and bit depth per sample come from the first image file directory (IFD). The frame count follows the linked directories, stopping at a repeated offset, an unreadable link or 65,536 pages.
 - PSD reports the canvas dimensions and bit depth per channel.
 
 ## Porting milestones
@@ -40,7 +41,7 @@ Use `ImageProbe.detectFormat(bytes)` for signature detection alone. Unrecognized
 | 2 (implemented) | BMP, ICO and PSD headers, including legacy BMP size fields |
 | 3 (implemented) | JPEG marker traversal and GIF frame counting |
 | 4 (implemented) | WebP variants and animation frames |
-| 5 | TIFF byte orders, dimensions and multipage IFD traversal |
+| 5 (implemented) | TIFF byte orders, dimensions and multipage IFD traversal |
 | 6 | EMF and WMF bounds and DjVu page metadata |
 | 7 | DICOM transfer syntaxes and pixel metadata |
 | 8 | AVIF and HEIC container boxes and primary-image properties |
