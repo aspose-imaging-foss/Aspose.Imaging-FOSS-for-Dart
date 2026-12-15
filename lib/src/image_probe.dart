@@ -5,6 +5,7 @@ import 'dicom.dart';
 import 'djvu.dart';
 import 'emf.dart';
 import 'gif.dart';
+import 'heif.dart';
 import 'ico.dart';
 import 'image_info.dart';
 import 'jpeg.dart';
@@ -32,13 +33,14 @@ abstract final class ImageProbe {
     if (hasWmfSignature(data)) return ImageFormat.wmf;
     if (hasDicomSignature(data)) return ImageFormat.dicom;
     if (hasDjVuSignature(data)) return ImageFormat.djvu;
-    return ImageFormat.unknown;
+    return detectHeif(data);
   }
 
   /// Reads available metadata, including from partially present headers.
   static ImageInfo probe(Uint8List bytes) {
     final data = ByteData.sublistView(bytes);
-    return switch (_detectFormat(data)) {
+    final format = _detectFormat(data);
+    return switch (format) {
       ImageFormat.png => probePng(data),
       ImageFormat.jpeg => probeJpeg(data),
       ImageFormat.gif => probeGif(data),
@@ -51,7 +53,8 @@ abstract final class ImageProbe {
       ImageFormat.wmf => probeWmf(data),
       ImageFormat.dicom => probeDicom(data),
       ImageFormat.djvu => probeDjVu(data),
-      _ => const ImageInfo(ImageFormat.unknown),
+      ImageFormat.avif || ImageFormat.heic => probeHeif(data, format),
+      ImageFormat.unknown => const ImageInfo(ImageFormat.unknown),
     };
   }
 }

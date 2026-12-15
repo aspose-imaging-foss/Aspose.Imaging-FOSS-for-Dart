@@ -79,11 +79,12 @@ cases.AddRange(TiffCases.Create());
 cases.AddRange(MetafileCases.Create());
 cases.AddRange(DicomCases.Create());
 cases.AddRange(DjVuCases.Create());
+cases.AddRange(HeifCases.Create());
 foreach (var (name, data) in cases.ToArray())
 {
     if (name is not ("png" or "bmp" or "bmp-core" or "ico" or "psd" or "jpeg" or "gif"
         or "webp-lossy" or "webp-lossless" or "webp-extended" or "tiff" or "tiff-big-endian"
-        or "emf" or "wmf" or "djvu" or "djvm")) continue;
+        or "emf" or "wmf" or "djvu" or "djvm" or "avif" or "heic-primary")) continue;
     for (int n = 1; n < data.Length; n++) cases.Add(($"{name}-prefix-{n}", data[..n]));
 }
 

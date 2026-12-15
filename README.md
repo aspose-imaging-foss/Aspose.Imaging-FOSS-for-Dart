@@ -1,6 +1,6 @@
 # Aspose.Imaging FOSS for Dart
 
-A pure Dart port of the C# ImageProbe for reading image metadata from PNG (including APNG), JPEG, GIF, BMP, WebP, ICO, TIFF, PSD, EMF, WMF, DICOM and DjVu headers. The package uses only Dart SDK libraries and accepts bytes on native and web targets.
+A pure Dart port of the C# ImageProbe for reading image metadata from headers. It supports all 14 upstream formats and accepts bytes on native and web targets using only Dart SDK libraries.
 
 ## Using the local package
 
@@ -36,6 +36,7 @@ Use `ImageProbe.detectFormat(bytes)` for signature detection alone. Unrecognized
 - WMF reports dimensions at 96 DPI for placeable headers. Dart accepts both the little-endian key used by LibreOffice and the reversed key recognized by the C# reference. Standard WMF headers identify the format only.
 - DICOM requires the `DICM` marker at byte offset 128. Width, height and bit depth come from Columns, Rows and Bits Allocated. The probe reads Implicit VR Little Endian and Explicit VR Little or Big Endian. Other transfer syntaxes use Explicit VR Little Endian for metadata. The scan stops at Pixel Data, an undefined length or 100,000 data set elements. Frame count is null.
 - DjVu reports page dimensions from the INFO chunk. For complete bundled documents, the count includes embedded pages and excludes thumbnails and shared dictionaries. Indirect and truncated multipage documents return a null page count.
+- AVIF and HEIC use the major and compatible brands in the file type box. The probe follows the primary item's property associations to find its dimensions. If the association is unavailable, it uses the image extent with the largest area. Bit depth and frame count are null.
 
 ## Porting milestones
 
@@ -48,11 +49,9 @@ Use `ImageProbe.detectFormat(bytes)` for signature detection alone. Unrecognized
 | 5 (implemented) | TIFF byte orders, dimensions and multipage IFD traversal |
 | 6 (implemented) | EMF and WMF bounds and DjVu page metadata |
 | 7 (implemented) | DICOM transfer syntaxes and pixel metadata |
-| 8 | AVIF and HEIC container boxes and primary-image properties |
+| 8 (implemented) | AVIF and HEIC container boxes and primary-image properties |
 | 9 | File and stream entry points, asynchronous reads and Flutter integration examples |
 | 10 | Full differential corpus, browser and VM CI, and release packaging |
-
-The format enum includes all 14 upstream formats so callers can use the same names throughout the port. Only completed milestones contribute handlers.
 
 ## Verification
 
@@ -62,7 +61,7 @@ dart analyze
 dart run test/reference_test.dart
 ```
 
-The test runs each implemented case against a byte array and a view with a nonzero offset. Fixtures for upcoming handlers are retained and counted separately. To run the same checks through the JavaScript backend:
+The test checks every C# reference case against both a byte array and a view with a nonzero offset. To run the same checks through the JavaScript backend:
 
 ```sh
 mkdir -p build

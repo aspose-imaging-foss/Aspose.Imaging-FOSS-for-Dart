@@ -6,29 +6,11 @@ import 'package:aspose_imaging_foss/aspose_imaging_foss.dart';
 import 'fixtures/reference.dart';
 
 void main() {
-  const implemented = {
-    ImageFormat.unknown,
-    ImageFormat.png,
-    ImageFormat.jpeg,
-    ImageFormat.gif,
-    ImageFormat.bmp,
-    ImageFormat.webp,
-    ImageFormat.ico,
-    ImageFormat.tiff,
-    ImageFormat.psd,
-    ImageFormat.emf,
-    ImageFormat.wmf,
-    ImageFormat.dicom,
-    ImageFormat.djvu,
-  };
   final covered = <ImageFormat>{};
-  var checked = 0;
   for (final sample in referenceCases) {
     final (name, base64, detected, format, width, height, depth, frames) =
         sample;
-    final expectedFormat = ImageFormat.values.byName(format);
-    covered.add(expectedFormat);
-    if (!implemented.contains(expectedFormat)) continue;
+    covered.add(ImageFormat.values.byName(format));
     final bytes = base64Decode(base64);
     final backing = Uint8List(bytes.length + 9)
       ..fillRange(0, bytes.length + 9, 255);
@@ -50,7 +32,6 @@ void main() {
             '$name at offset ${input.offsetInBytes}: expected $expected, got $actual');
       }
     }
-    checked++;
   }
   if (!covered.containsAll(ImageFormat.values)) {
     throw StateError(
@@ -59,8 +40,8 @@ void main() {
   _checkTiffDirectoryLimit();
   _checkPlaceableWmf();
   _checkDicomElementLimit();
-  print('$checked C# cases passed with byte arrays and offset views; '
-      '${referenceCases.length - checked} cases reserved for later formats.');
+  print(
+      '${referenceCases.length} C# cases passed with byte arrays and offset views.');
 }
 
 void _checkDicomElementLimit() {

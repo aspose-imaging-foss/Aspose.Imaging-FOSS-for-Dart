@@ -1,4 +1,4 @@
-/// Formats in the C# reference API. See the README for porting progress.
+/// Image formats recognized by the header probe.
 enum ImageFormat {
   unknown,
   png,
