@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'safari.dart';
+
 // Serve only the test page and compiled suite on an ephemeral loopback port.
 Future<void> _serve(HttpServer server, String origin) async {
   await for (final request in server) {
@@ -73,10 +75,21 @@ Future<void> _chrome(Directory profile) async {
 }
 
 Future<void> main(List<String> args) async {
-  if (args.length != 1 || !const ['chrome', 'firefox'].contains(args.single)) {
-    throw ArgumentError('Expected chrome or firefox');
+  if (args.length != 1 ||
+      !const ['chrome', 'firefox', 'safari'].contains(args.single)) {
+    throw ArgumentError('Expected chrome, firefox or safari');
   }
   print('Running browser checks in ${args.single}');
+  if (args.single == 'safari') {
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    try {
+      final origin = 'http://127.0.0.1:${server.port}';
+      await runSafari('$origin/', () => _serve(server, origin));
+    } finally {
+      await server.close(force: true);
+    }
+    return;
+  }
   final profile =
       await Directory.systemTemp.createTemp('imaging-${args.single}-');
   try {

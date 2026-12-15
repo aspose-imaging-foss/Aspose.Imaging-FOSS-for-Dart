@@ -127,13 +127,21 @@ dart pub get --offline
 bash tool/verify_full.sh
 ```
 
-The script regenerates the quick fixtures and compares them byte for byte with the checked-in file. It then generates 28,156 distinct inputs under `build/full/`, including every prefix, single-byte inversions and competing DICOM signatures. The VM checks bytes, offset views, streams and both file APIs. Firefox and Chrome run the same JavaScript build of the byte and stream checks in headless mode with temporary profiles. Each check compares the available format, dimensions, bit depth and frame count with the C# results.
+The script regenerates the quick fixtures and compares them byte for byte with the checked-in file. It then generates 28,156 distinct inputs under `build/full/`, including every prefix, single-byte inversions and competing DICOM signatures. The VM checks bytes, offset views, streams and both file APIs. Firefox and Chrome run the byte and stream checks in headless mode with temporary profiles. CI passes the same compiled JavaScript file to desktop Safari on macOS. Packaging requires all three browsers to pass. Each check compares the available format, dimensions, bit depth and frame count with the C# results.
 
 To test just Firefox, prepare the corpus and browser build once, then run the Firefox step. Repeat the first command after changing the library or tests.
 
 ```sh
 bash tool/verify_full.sh --prepare-only
 dart run tool/run_browser.dart firefox
+```
+
+To test Safari locally, use a Mac with the Dart and .NET SDKs and the same C# checkout. [Enable Safari WebDriver](https://developer.apple.com/documentation/safari-developer-tools/macos-enabling-webdriver) once with `safaridriver --enable`. Run the following in a logged-in desktop session. The runner opens an automated Safari window and closes the session after the checks.
+
+```sh
+dart pub get --offline
+bash tool/verify_full.sh --prepare-only
+dart run tool/run_browser.dart safari
 ```
 
 To intentionally refresh the quick fixtures after updating the reference, run:

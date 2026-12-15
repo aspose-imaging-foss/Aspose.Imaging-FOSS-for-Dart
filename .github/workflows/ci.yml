@@ -59,9 +59,33 @@ jobs:
         if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         working-directory: dart
         run: dart run tool/run_browser.dart chrome
+      - name: Share the compiled browser suite with Safari
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-suite
+          path: dart/build/full/browser.js
+          if-no-files-found: error
+          retention-days: 1
+
+  safari:
+    needs: differential
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+      - uses: actions/download-artifact@v4
+        with:
+          name: browser-suite
+          path: build/full
+      - name: Compare Safari with C#
+        run: |
+          sudo /usr/bin/safaridriver --enable
+          dart pub get --offline
+          dart run tool/run_browser.dart safari
 
   package:
-    needs: [vm, differential]
+    needs: [vm, differential, safari]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
