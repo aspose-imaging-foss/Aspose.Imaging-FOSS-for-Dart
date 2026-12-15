@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'header_values.dart';
 import 'image_info.dart';
+import 'probe_data.dart';
 
 const _riff = 0x52494646;
 const _webp = 0x57454250;
@@ -16,7 +17,7 @@ bool hasWebPSignature(ByteData data) =>
     data.getUint32(0) == _riff &&
     data.getUint32(8) == _webp;
 
-ImageInfo probeWebP(ByteData data) {
+ImageInfo probeWebP(ProbeData data) {
   const formatOnly = ImageInfo(ImageFormat.webp);
   if (data.lengthInBytes < 16) return formatOnly;
 
@@ -58,13 +59,13 @@ ImageInfo probeWebP(ByteData data) {
   );
 }
 
-int _uint24LE(ByteData data, int offset) =>
+int _uint24LE(ProbeData data, int offset) =>
     data.getUint16(offset, Endian.little) | (data.getUint8(offset + 2) << 16);
 
 // RIFF sizes exclude the padding byte after an odd-sized payload.
 int _paddedSize(int size) => size + (size & 1);
 
-int? _countAnimationFrames(ByteData data) {
+int? _countAnimationFrames(ProbeData data) {
   final end = 8 + data.getUint32(4, Endian.little);
   final headerSize = data.getUint32(16, Endian.little);
   var offset = 20 + _paddedSize(headerSize);

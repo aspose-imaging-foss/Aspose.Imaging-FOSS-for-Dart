@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'header_values.dart';
 import 'image_info.dart';
+import 'probe_data.dart';
 
 const _ihdr = 0x49484452;
 const _idat = 0x49444154;
@@ -13,7 +14,7 @@ bool hasPngSignature(ByteData data) =>
     data.getUint32(0) == 0x89504e47 &&
     data.getUint32(4) == 0x0d0a1a0a;
 
-ImageInfo probePng(ByteData data) {
+ImageInfo probePng(ProbeData data) {
   if (data.lengthInBytes < 25 ||
       data.getUint32(8) != 13 ||
       data.getUint32(12) != _ihdr) {
@@ -26,7 +27,7 @@ ImageInfo probePng(ByteData data) {
       frameCount: _frameCount(data));
 }
 
-int? _frameCount(ByteData data) {
+int? _frameCount(ProbeData data) {
   var offset = 33; // First chunk after IHDR and its CRC.
   while (offset + 8 <= data.lengthInBytes) {
     final length = data.getUint32(offset);

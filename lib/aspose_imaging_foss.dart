@@ -1,4 +1,4 @@
-/// Detects image formats and reads header metadata from in-memory bytes.
+/// Detects image formats and reads metadata from bytes, streams and local files.
 library;
 
 export 'src/image_info.dart';

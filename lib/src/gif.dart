@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'header_values.dart';
 import 'image_info.dart';
+import 'probe_data.dart';
 
 bool hasGifSignature(ByteData data) {
   if (data.lengthInBytes < 6 || data.getUint32(0) != 0x47494638) return false;
@@ -9,7 +10,7 @@ bool hasGifSignature(ByteData data) {
   return version == 0x3761 || version == 0x3961; // GIF87a or GIF89a
 }
 
-ImageInfo probeGif(ByteData data) {
+ImageInfo probeGif(ProbeData data) {
   if (data.lengthInBytes < 13) return const ImageInfo(ImageFormat.gif);
   final firstBlock = 13 + _colorTableSize(data.getUint8(10));
   return ImageInfo(
@@ -26,7 +27,7 @@ int _colorTableSize(int packed) {
   return 3 * colors;
 }
 
-int? _countFrames(ByteData data, int offset) {
+int? _countFrames(ProbeData data, int offset) {
   final end = data.lengthInBytes;
   var frames = 0;
   while (offset < end) {

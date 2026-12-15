@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'header_values.dart';
 import 'image_info.dart';
+import 'probe_data.dart';
 
 const _littleEndianSignature = 0x49492a00;
 const _bigEndianSignature = 0x4d4d002a;
@@ -15,7 +16,7 @@ bool hasTiffSignature(ByteData data) {
       signature == _bigEndianSignature;
 }
 
-ImageInfo probeTiff(ByteData data) {
+ImageInfo probeTiff(ProbeData data) {
   final order =
       data.getUint32(0) == _littleEndianSignature ? Endian.little : Endian.big;
   final end = data.lengthInBytes;
@@ -62,7 +63,7 @@ ImageInfo probeTiff(ByteData data) {
   );
 }
 
-int _firstDirectory(ByteData data, Endian order) {
+int _firstDirectory(ProbeData data, Endian order) {
   if (data.lengthInBytes >= 8) return data.getUint32(4, order);
   // The reference zero-fills missing bytes of a truncated header offset.
   final offset = ByteData(4);
@@ -72,7 +73,7 @@ int _firstDirectory(ByteData data, Endian order) {
   return offset.getUint32(0, order);
 }
 
-int? _firstValue(ByteData data, int entry, Endian order) {
+int? _firstValue(ProbeData data, int entry, Endian order) {
   final type = data.getUint16(entry + 2, order);
   final count = data.getUint32(entry + 4, order);
   if (count == 0 || (type != 3 && type != 4)) return null;

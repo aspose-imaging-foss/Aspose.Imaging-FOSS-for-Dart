@@ -1,6 +1,6 @@
 # Aspose.Imaging FOSS for Dart
 
-A pure Dart port of the C# ImageProbe for reading image metadata from headers. It supports all 14 upstream formats and accepts bytes on native and web targets using only Dart SDK libraries.
+A pure Dart port of the C# ImageProbe for reading image metadata from headers. It supports all 14 upstream formats using only Dart SDK libraries. Byte arrays and streams work on native and web targets. Local file paths are available on platforms with `dart:io`.
 
 ## Using the local package
 
@@ -23,6 +23,47 @@ void inspect(Uint8List bytes) {
 ```
 
 Use `ImageProbe.detectFormat(bytes)` for signature detection alone. Unrecognized input returns `ImageFormat.unknown`. A truncated header can still identify the format. Unavailable metadata fields are null.
+
+## Files and streams
+
+```dart
+import 'package:aspose_imaging_foss/aspose_imaging_foss.dart';
+
+Future<void> inspectFile(String path) async {
+  final info = await ImageProbe.probeFile(path);
+  print([info.format.name, info.width, info.height]);
+}
+
+Future<ImageInfo> inspectDownload(Stream<List<int>> chunks) =>
+    ImageProbe.probeStream(chunks);
+```
+
+- `probeFile(path)` runs the file reads and metadata parsing in a background isolate. `probeFileSync(path)` performs the same work on the calling isolate. Both open a regular file at offset zero, seek to the required ranges with a 4 KiB read buffer and close the file on success or failure. File errors propagate to the caller. On the web, both methods report `UnsupportedError`.
+- `probeStream(stream)` copies incoming chunks and buffers the entire finite stream for random access. Prefer the file API for large local images.
+- `detectFormatStream(stream)` uses up to 132 bytes. It cancels the subscription once the signature buffer is full and discards any remaining bytes in that chunk. For a single-subscription stream, call `probeStream` directly if you also need metadata. Both stream methods propagate read errors.
+
+## Flutter
+
+For an asset declared in your app's `pubspec.yaml`, call `inspectAsset(DefaultAssetBundle.of(context), 'assets/photo.png')`. The byte view respects the asset's offset and length. A `MemoryImage` already supplies the bytes. On mobile and desktop, a `FileImage` can be probed directly by path.
+
+```dart
+import 'dart:typed_data';
+import 'package:aspose_imaging_foss/aspose_imaging_foss.dart';
+import 'package:flutter/painting.dart' show FileImage, MemoryImage;
+import 'package:flutter/services.dart' show AssetBundle;
+
+Future<ImageInfo> inspectAsset(AssetBundle bundle, String key) async {
+  final data = await bundle.load(key);
+  return ImageProbe.probe(Uint8List.sublistView(data));
+}
+
+ImageInfo inspectMemoryImage(MemoryImage image) => ImageProbe.probe(image.bytes);
+
+Future<ImageInfo> inspectFileImage(FileImage image) =>
+    ImageProbe.probeFile(image.file.path);
+```
+
+## Format details
 
 - PNG reports bit depth per sample. An IDAT chunk indicates a single frame unless an earlier acTL chunk provides the APNG frame count.
 - JPEG reports dimensions and sample precision from the first start-of-frame marker before scan data. A height deferred to a later DNL marker is null.
@@ -50,7 +91,7 @@ Use `ImageProbe.detectFormat(bytes)` for signature detection alone. Unrecognized
 | 6 (implemented) | EMF and WMF bounds and DjVu page metadata |
 | 7 (implemented) | DICOM transfer syntaxes and pixel metadata |
 | 8 (implemented) | AVIF and HEIC container boxes and primary-image properties |
-| 9 | File and stream entry points, asynchronous reads and Flutter integration examples |
+| 9 (implemented) | File and stream entry points, asynchronous reads and Flutter integration examples |
 | 10 | Full differential corpus, browser and VM CI, and release packaging |
 
 ## Verification
@@ -59,14 +100,18 @@ Use `ImageProbe.detectFormat(bytes)` for signature detection alone. Unrecognized
 dart pub get --offline
 dart analyze
 dart run test/reference_test.dart
+dart run test/stream_test.dart
+dart run test/file_test.dart
 ```
 
-The test checks every C# reference case against both a byte array and a view with a nonzero offset. To run the same checks through the JavaScript backend:
+The tests check every C# reference case against byte arrays, offset views, fragmented streams and local files. Run the portable checks through the JavaScript backend with Node.js.
 
 ```sh
 mkdir -p build
 dart compile js test/reference_test.dart -o build/reference.js
 node build/reference.js
+dart compile js test/stream_test.dart -o build/stream.js
+node -e "globalThis.self = globalThis; require('./build/stream.js')"
 ```
 
 Reference inputs and expected values come from the [C# implementation](https://github.com/aspose-imaging-foss/Aspose.Imaging-FOSS-for-.NET/tree/0f8899ff8372f6fd5b0d374a1c6b532b7c4cf92f). To regenerate them, place a checkout at that revision in the sibling directory `Aspose.Imaging.Foss` and use the .NET 10 SDK:

@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'header_values.dart';
 import 'image_info.dart';
+import 'probe_data.dart';
 
 const _form = 0x464f524d;
 const _djvu = 0x444a5655;
@@ -14,7 +15,7 @@ bool hasDjVuSignature(ByteData data) =>
     data.getUint32(0) == 0x41542654 && // AT&T
     data.getUint32(4) == _form;
 
-ImageInfo probeDjVu(ByteData data) {
+ImageInfo probeDjVu(ProbeData data) {
   const formatOnly = ImageInfo(ImageFormat.djvu);
   if (data.lengthInBytes < 16) return formatOnly;
   final formEnd = 12 + data.getUint32(8);
@@ -54,7 +55,7 @@ ImageInfo probeDjVu(ByteData data) {
   );
 }
 
-(int?, int?) _readInfo(ByteData data, int start, int end) {
+(int?, int?) _readInfo(ProbeData data, int start, int end) {
   for (final (id, offset, chunkEnd) in _chunks(data, start, end)) {
     if (id != _info || chunkEnd - offset < 4) continue;
     if (offset + 4 > data.lengthInBytes) break;
@@ -68,7 +69,7 @@ ImageInfo probeDjVu(ByteData data) {
 
 // Yield the declared payload bounds so a truncated document can still
 // report dimensions from an available INFO header.
-Iterable<(int, int, int)> _chunks(ByteData data, int offset, int end) sync* {
+Iterable<(int, int, int)> _chunks(ProbeData data, int offset, int end) sync* {
   while (offset + 8 <= end && offset + 8 <= data.lengthInBytes) {
     final id = data.getUint32(offset);
     final size = data.getUint32(offset + 4);

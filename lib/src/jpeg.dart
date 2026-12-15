@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'header_values.dart';
 import 'image_info.dart';
+import 'probe_data.dart';
 
 bool hasJpegSignature(ByteData data) =>
     data.lengthInBytes >= 3 &&
@@ -15,7 +16,7 @@ bool _isStartOfFrame(int marker) =>
     marker != 0xc8 && // JPEG extension
     marker != 0xcc; // Arithmetic coding table
 
-ImageInfo probeJpeg(ByteData data) {
+ImageInfo probeJpeg(ProbeData data) {
   final end = data.lengthInBytes;
   var offset = 2; // Past the start-of-image marker.
   while (offset < end) {

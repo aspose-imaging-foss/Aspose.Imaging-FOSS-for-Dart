@@ -1,8 +1,8 @@
-import 'dart:math' show min;
 import 'dart:typed_data';
 
 import 'header_values.dart';
 import 'image_info.dart';
+import 'probe_data.dart';
 
 const _avifBrands = {'avif', 'avis'};
 const _heicBrands = {
@@ -15,8 +15,6 @@ const _heicBrands = {
   'hevm',
   'hevs'
 };
-const _signatureLength =
-    132; // The shared signature buffer in ImageProbe for .NET.
 const _maxPropertyIndex = 0x7fff;
 const _maxAssociationBytes = 1024 * 1024;
 
@@ -35,8 +33,8 @@ ImageFormat detectHeif(ByteData data) {
 
   // A generic HEIF major brand can carry AVIF as a compatible brand.
   final size = data.getUint32(0);
-  final available = min(data.lengthInBytes, _signatureLength);
-  final end = size == 0 ? available : min(size, available);
+  final end =
+      size == 0 || size > data.lengthInBytes ? data.lengthInBytes : size;
   for (var offset = 16; offset + 4 <= end; offset += 4) {
     if (_avifBrands.contains(_fourCC(data, offset))) return ImageFormat.avif;
   }
@@ -44,11 +42,10 @@ ImageFormat detectHeif(ByteData data) {
   return ImageFormat.unknown;
 }
 
-ImageInfo probeHeif(ByteData data, ImageFormat format) {
+ImageInfo probeHeif(ProbeData data, ImageFormat format) {
   final meta = _child(data, 'meta');
   if (meta == null || meta.lengthInBytes < 4) return ImageInfo(format);
-  final children =
-      ByteData.sublistView(meta, 4); // Skip FullBox version and flags.
+  final children = meta.subview(4); // Skip FullBox version and flags.
   final properties = _child(children, 'iprp');
   if (properties == null) return ImageInfo(format);
   final container = _child(properties, 'ipco');
@@ -85,7 +82,7 @@ ImageInfo probeHeif(ByteData data, ImageFormat format) {
   );
 }
 
-int? _primaryId(ByteData? data) {
+int? _primaryId(ProbeData? data) {
   if (data == null || data.lengthInBytes < 6 || data.lengthInBytes > 64) {
     return null;
   }
@@ -93,7 +90,7 @@ int? _primaryId(ByteData? data) {
   return data.lengthInBytes >= 8 ? data.getUint32(4) : null;
 }
 
-_Size? _associatedSize(ByteData data, int primary, Map<int, _Size> sizes) {
+_Size? _associatedSize(ProbeData data, int primary, Map<int, _Size> sizes) {
   final end = data.lengthInBytes;
   if (end < 8 || end > _maxAssociationBytes) return null;
   final idBytes = data.getUint8(0) == 0 ? 2 : 4;
@@ -139,7 +136,7 @@ _Size _largest(Iterable<_Size> sizes) {
   return largest;
 }
 
-ByteData? _child(ByteData parent, String name) {
+ProbeData? _child(ProbeData parent, String name) {
   for (final (type, payload) in _boxes(parent)) {
     if (type == name) return payload;
   }
@@ -147,7 +144,7 @@ ByteData? _child(ByteData parent, String name) {
 }
 
 // Each view is limited to its parent, including boxes truncated at end of input.
-Iterable<(String, ByteData)> _boxes(ByteData parent) sync* {
+Iterable<(String, ProbeData)> _boxes(ProbeData parent) sync* {
   var offset = 0;
   while (offset + 8 <= parent.lengthInBytes) {
     final remaining = parent.lengthInBytes - offset;
@@ -165,8 +162,8 @@ Iterable<(String, ByteData)> _boxes(ByteData parent) sync* {
       size = remaining;
     }
     if (size < header) break;
-    final type = _fourCC(parent, offset + 4);
-    yield (type, ByteData.sublistView(parent, offset + header, offset + size));
+    final type = parent.ascii(offset + 4, 4);
+    yield (type, parent.subview(offset + header, offset + size));
     offset += size;
   }
 }

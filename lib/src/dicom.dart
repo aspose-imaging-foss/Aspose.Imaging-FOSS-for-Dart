@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'header_values.dart';
 import 'image_info.dart';
+import 'probe_data.dart';
 
 const _implicitLittle = '1.2.840.10008.1.2';
 const _explicitBig = '1.2.840.10008.1.2.2';
@@ -25,7 +26,7 @@ const _longVrs = {
 bool hasDicomSignature(ByteData data) =>
     data.lengthInBytes >= 132 && data.getUint32(128) == 0x4449434d; // DICM
 
-ImageInfo probeDicom(ByteData data) {
+ImageInfo probeDicom(ProbeData data) {
   final meta = _readFileMeta(data);
   if (meta == null) return const ImageInfo(ImageFormat.dicom);
 
@@ -67,7 +68,7 @@ ImageInfo probeDicom(ByteData data) {
 
 // Group 0002 always uses Explicit VR Little Endian. Leave the first data set
 // tag for the caller to read using the transfer syntax declared here.
-({int offset, String? syntax})? _readFileMeta(ByteData data) {
+({int offset, String? syntax})? _readFileMeta(ProbeData data) {
   var offset = 132;
   String? syntax;
   while (offset + 8 <= data.lengthInBytes) {
@@ -84,8 +85,7 @@ ImageInfo probeDicom(ByteData data) {
         if (last != 0 && last != 0x20) break;
         end--;
       }
-      syntax =
-          String.fromCharCodes(Uint8List.sublistView(data, value.start, end));
+      syntax = data.ascii(value.start, end - value.start);
     }
     offset = value.end;
   }
@@ -95,7 +95,7 @@ ImageInfo probeDicom(ByteData data) {
 // Callers have checked the eight-byte minimum header. Skip defined-length
 // values in place and stop at an undefined length or a truncated element.
 ({int start, int end})? _valueRange(
-  ByteData data,
+  ProbeData data,
   int offset,
   Endian order, {
   required bool implicitVr,
