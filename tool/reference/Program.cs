@@ -77,6 +77,7 @@ foreach (uint size in new uint[] { 11, 13, 15, 16, 17, 40, 52, 56, 63, 64, 65, 1
 cases.AddRange(WebPCases.Create());
 cases.AddRange(TiffCases.Create());
 cases.AddRange(MetafileCases.Create());
+cases.AddRange(DicomCases.Create());
 cases.AddRange(DjVuCases.Create());
 foreach (var (name, data) in cases.ToArray())
 {

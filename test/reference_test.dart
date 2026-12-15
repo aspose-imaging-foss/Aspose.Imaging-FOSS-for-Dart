@@ -18,6 +18,7 @@ void main() {
     ImageFormat.psd,
     ImageFormat.emf,
     ImageFormat.wmf,
+    ImageFormat.dicom,
     ImageFormat.djvu,
   };
   final covered = <ImageFormat>{};
@@ -57,8 +58,28 @@ void main() {
   }
   _checkTiffDirectoryLimit();
   _checkPlaceableWmf();
+  _checkDicomElementLimit();
   print('$checked C# cases passed with byte arrays and offset views; '
       '${referenceCases.length - checked} cases reserved for later formats.');
+}
+
+void _checkDicomElementLimit() {
+  // Empty eight-byte elements put Rows at position 100000 and Columns just
+  // beyond the reference parser's limit.
+  const last = 132 + 99999 * 8;
+  final data = ByteData(last + 20);
+  data.setUint32(128, 0x4449434d);
+  for (var offset = last; offset <= last + 10; offset += 10) {
+    data.setUint16(offset, 0x0028, Endian.little);
+    data.setUint16(offset + 2, offset == last ? 0x0010 : 0x0011, Endian.little);
+    data.setUint16(offset + 4, 0x5553); // US
+    data.setUint16(offset + 6, 2, Endian.little);
+    data.setUint16(offset + 8, 512, Endian.little);
+  }
+  final info = ImageProbe.probe(Uint8List.sublistView(data));
+  if (info.height != 512 || info.width != null) {
+    throw StateError('Expected DICOM parsing to stop after 100000 elements');
+  }
 }
 
 void _checkPlaceableWmf() {

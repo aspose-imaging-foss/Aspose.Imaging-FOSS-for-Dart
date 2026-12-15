@@ -1,6 +1,6 @@
 # Aspose.Imaging FOSS for Dart
 
-A pure Dart port of the C# ImageProbe for reading image metadata from PNG (including APNG), JPEG, GIF, BMP, WebP, ICO, TIFF, PSD, EMF, WMF and DjVu headers. The package uses only Dart SDK libraries and accepts bytes on native and web targets.
+A pure Dart port of the C# ImageProbe for reading image metadata from PNG (including APNG), JPEG, GIF, BMP, WebP, ICO, TIFF, PSD, EMF, WMF, DICOM and DjVu headers. The package uses only Dart SDK libraries and accepts bytes on native and web targets.
 
 ## Using the local package
 
@@ -34,6 +34,7 @@ Use `ImageProbe.detectFormat(bytes)` for signature detection alone. Unrecognized
 - PSD reports the canvas dimensions and bit depth per channel.
 - EMF dimensions include both edges of the device-space bounding box.
 - WMF reports dimensions at 96 DPI for placeable headers. Dart accepts both the little-endian key used by LibreOffice and the reversed key recognized by the C# reference. Standard WMF headers identify the format only.
+- DICOM requires the `DICM` marker at byte offset 128. Width, height and bit depth come from Columns, Rows and Bits Allocated. The probe reads Implicit VR Little Endian and Explicit VR Little or Big Endian. Other transfer syntaxes use Explicit VR Little Endian for metadata. The scan stops at Pixel Data, an undefined length or 100,000 data set elements. Frame count is null.
 - DjVu reports page dimensions from the INFO chunk. For complete bundled documents, the count includes embedded pages and excludes thumbnails and shared dictionaries. Indirect and truncated multipage documents return a null page count.
 
 ## Porting milestones
@@ -46,7 +47,7 @@ Use `ImageProbe.detectFormat(bytes)` for signature detection alone. Unrecognized
 | 4 (implemented) | WebP variants and animation frames |
 | 5 (implemented) | TIFF byte orders, dimensions and multipage IFD traversal |
 | 6 (implemented) | EMF and WMF bounds and DjVu page metadata |
-| 7 | DICOM transfer syntaxes and pixel metadata |
+| 7 (implemented) | DICOM transfer syntaxes and pixel metadata |
 | 8 | AVIF and HEIC container boxes and primary-image properties |
 | 9 | File and stream entry points, asynchronous reads and Flutter integration examples |
 | 10 | Full differential corpus, browser and VM CI, and release packaging |

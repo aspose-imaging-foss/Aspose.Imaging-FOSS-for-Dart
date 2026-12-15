@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'bmp.dart';
+import 'dicom.dart';
 import 'djvu.dart';
 import 'emf.dart';
 import 'gif.dart';
@@ -29,6 +30,7 @@ abstract final class ImageProbe {
     if (hasPsdSignature(data)) return ImageFormat.psd;
     if (hasEmfSignature(data)) return ImageFormat.emf;
     if (hasWmfSignature(data)) return ImageFormat.wmf;
+    if (hasDicomSignature(data)) return ImageFormat.dicom;
     if (hasDjVuSignature(data)) return ImageFormat.djvu;
     return ImageFormat.unknown;
   }
@@ -47,6 +49,7 @@ abstract final class ImageProbe {
       ImageFormat.psd => probePsd(data),
       ImageFormat.emf => probeEmf(data),
       ImageFormat.wmf => probeWmf(data),
+      ImageFormat.dicom => probeDicom(data),
       ImageFormat.djvu => probeDjVu(data),
       _ => const ImageInfo(ImageFormat.unknown),
     };
