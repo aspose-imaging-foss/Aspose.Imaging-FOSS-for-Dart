@@ -22,7 +22,7 @@ jobs:
           sdk: ${{ matrix.sdk }}
       - run: dart pub get --offline
       - if: matrix.sdk == 'stable'
-        run: dart format --output=none --set-exit-if-changed lib example test/*.dart
+        run: dart format --output=none --set-exit-if-changed lib example test/*.dart tool/*.dart
       - run: dart analyze --fatal-infos
       - run: dart run test/reference_test.dart
       - run: dart run test/stream_test.dart
@@ -44,11 +44,21 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - uses: dart-lang/setup-dart@v1
-      - name: Compare Dart VM and Chrome with C#
+      - name: Compare Dart VM with C# and compile the browser suite
+        id: prepare
         working-directory: dart
         run: |
           dart pub get --offline
-          bash tool/verify_full.sh
+          bash tool/verify_full.sh --prepare-only
+      - name: Compare Firefox with C#
+        working-directory: dart
+        run: |
+          firefox --version
+          dart run tool/run_browser.dart firefox
+      - name: Compare Chrome with C#
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        working-directory: dart
+        run: dart run tool/run_browser.dart chrome
 
   package:
     needs: [vm, differential]

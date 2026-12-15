@@ -18,12 +18,7 @@ for suite in reference stream file; do
 done
 
 dart compile js -O2 build/full/browser.dart -o build/full/browser.js
-cp tool/browser.html build/full/
-profile=$(mktemp -d)
-trap 'rm -rf "$profile"' EXIT
-"${CHROME_BIN:-google-chrome-stable}" --headless --disable-gpu --no-first-run \
-  --disable-background-networking --user-data-dir="$profile" \
-  --virtual-time-budget=30000 --dump-dom "file://$PWD/build/full/browser.html" \
-  > build/full/result.html
-cat build/full/result.html
-grep -Fq 'data-status="passed"' build/full/result.html
+if [[ ${1:-} != --prepare-only ]]; then
+  dart run tool/run_browser.dart firefox
+  dart run tool/run_browser.dart chrome
+fi

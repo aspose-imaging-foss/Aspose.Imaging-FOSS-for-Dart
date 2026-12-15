@@ -120,14 +120,21 @@ node -e "globalThis.self = globalThis; require('./build/stream.js')"
 
 ### Full comparison with C#
 
-Place a checkout of the [C# reference](https://github.com/aspose-imaging-foss/Aspose.Imaging-FOSS-for-.NET/tree/0f8899ff8372f6fd5b0d374a1c6b532b7c4cf92f) at that revision in the sibling directory `Aspose.Imaging.Foss`. With the .NET 10 SDK, a stable Dart SDK and Chrome installed, run the following on Linux. Set `CHROME_BIN` if the Chrome executable has a different name.
+Place a checkout of the [C# reference](https://github.com/aspose-imaging-foss/Aspose.Imaging-FOSS-for-.NET/tree/0f8899ff8372f6fd5b0d374a1c6b532b7c4cf92f) at that revision in the sibling directory `Aspose.Imaging.Foss`. On Linux, install the .NET 10 SDK, a stable Dart SDK, Firefox and Chrome. Set `FIREFOX_BIN` or `CHROME_BIN` to override the default executables `firefox` and `google-chrome-stable`.
 
 ```sh
 dart pub get --offline
 bash tool/verify_full.sh
 ```
 
-The script regenerates the quick fixtures and compares them byte for byte with the checked-in file. It then generates 28,156 distinct inputs under `build/full/`, including every prefix, single-byte inversions and competing DICOM signatures. The VM checks bytes, offset views, streams and both file APIs. Headless Chrome runs the byte and stream checks compiled to JavaScript. Each check compares the available format, dimensions, bit depth and frame count with the C# results.
+The script regenerates the quick fixtures and compares them byte for byte with the checked-in file. It then generates 28,156 distinct inputs under `build/full/`, including every prefix, single-byte inversions and competing DICOM signatures. The VM checks bytes, offset views, streams and both file APIs. Firefox and Chrome run the same JavaScript build of the byte and stream checks in headless mode with temporary profiles. Each check compares the available format, dimensions, bit depth and frame count with the C# results.
+
+To test just Firefox, prepare the corpus and browser build once, then run the Firefox step. Repeat the first command after changing the library or tests.
+
+```sh
+bash tool/verify_full.sh --prepare-only
+dart run tool/run_browser.dart firefox
+```
 
 To intentionally refresh the quick fixtures after updating the reference, run:
 
