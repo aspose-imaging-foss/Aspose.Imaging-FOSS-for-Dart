@@ -28,10 +28,11 @@ Future<void> _serve(HttpServer server, String origin) async {
   }
 }
 
-Future<void> _run(
-    String executable, List<String> flags, HttpServer server) async {
+Future<void> _firefox(Directory profile, HttpServer server) async {
   final origin = 'http://127.0.0.1:${server.port}';
-  final browser = await Process.start(executable, [...flags, '$origin/'],
+  final executable = Platform.environment['FIREFOX_BIN'] ?? 'firefox';
+  final browser = await Process.start(executable,
+      ['--headless', '-no-remote', '-profile', profile.path, '$origin/'],
       mode: ProcessStartMode.inheritStdio);
   try {
     await Future.any<void>([
@@ -48,6 +49,29 @@ Future<void> _run(
   }
 }
 
+// Chrome can return the rendered test result and exit on its own.
+Future<void> _chrome(Directory profile) async {
+  final page = await File('tool/browser.html').copy('build/full/browser.html');
+  final executable =
+      Platform.environment['CHROME_BIN'] ?? 'google-chrome-stable';
+  final result = await Process.run(executable, [
+    '--headless',
+    '--disable-gpu',
+    '--no-first-run',
+    '--disable-background-networking',
+    '--user-data-dir=${profile.path}',
+    '--virtual-time-budget=30000',
+    '--dump-dom',
+    page.absolute.uri.toString(),
+  ]);
+  stdout.write(result.stdout);
+  stderr.write(result.stderr);
+  if (result.exitCode != 0 ||
+      !result.stdout.toString().contains('data-status="passed"')) {
+    throw StateError('Chrome checks failed (exit code ${result.exitCode})');
+  }
+}
+
 Future<void> main(List<String> args) async {
   if (args.length != 1 || !const ['chrome', 'firefox'].contains(args.single)) {
     throw ArgumentError('Expected chrome or firefox');
@@ -56,26 +80,13 @@ Future<void> main(List<String> args) async {
   final profile =
       await Directory.systemTemp.createTemp('imaging-${args.single}-');
   try {
+    if (args.single == 'chrome') {
+      await _chrome(profile);
+      return;
+    }
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     try {
-      if (args.single == 'firefox') {
-        final executable = Platform.environment['FIREFOX_BIN'] ?? 'firefox';
-        await _run(executable,
-            ['--headless', '-no-remote', '-profile', profile.path], server);
-      } else {
-        final executable =
-            Platform.environment['CHROME_BIN'] ?? 'google-chrome-stable';
-        await _run(
-            executable,
-            [
-              '--headless',
-              '--disable-gpu',
-              '--no-first-run',
-              '--disable-background-networking',
-              '--user-data-dir=${profile.path}',
-            ],
-            server);
-      }
+      await _firefox(profile, server);
     } finally {
       await server.close(force: true);
     }

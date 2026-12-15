@@ -4,19 +4,20 @@
 <pre id="log"></pre>
 <script>
   const log = document.getElementById('log');
-  let finished = false;
-  function finish() {
-    if (finished) return;
-    finished = true;
-    fetch('/result', {method: 'POST', body: log.textContent});
+  function finish(status) {
+    if (log.dataset.status === 'failed') return;
+    log.dataset.status = status;
+    if (location.protocol === 'http:') {
+      fetch('/result', {method: 'POST', body: log.textContent});
+    }
   }
   window.dartPrint = message => {
     log.textContent += message + '\n';
-    if (message === 'Browser checks passed.') finish();
+    if (message === 'Browser checks passed.') finish('passed');
   };
   function fail(message) {
     log.textContent += 'Error: ' + message + '\n';
-    finish();
+    finish('failed');
   }
   window.addEventListener('error', event => fail(event.message || event.target.src), true);
   window.addEventListener('unhandledrejection', event => fail(event.reason));
