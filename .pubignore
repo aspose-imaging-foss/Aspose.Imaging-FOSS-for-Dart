@@ -1,0 +1,6 @@
+/.dart_tool/
+/.github/
+/build/
+/pubspec.lock
+/test/
+/tool/

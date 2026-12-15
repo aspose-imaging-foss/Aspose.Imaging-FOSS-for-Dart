@@ -1,0 +1,20 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>ImageProbe browser checks</title>
+<pre id="log"></pre>
+<script>
+  const log = document.getElementById('log');
+  window.dartPrint = message => {
+    log.textContent += message + '\n';
+    if (message === 'Browser checks passed.' && !log.dataset.status) {
+      log.dataset.status = 'passed';
+    }
+  };
+  function fail(message) {
+    log.dataset.status = 'failed';
+    dartPrint(message);
+  }
+  window.addEventListener('error', event => fail(event.message));
+  window.addEventListener('unhandledrejection', event => fail(event.reason));
+</script>
+<script src="browser.js"></script>

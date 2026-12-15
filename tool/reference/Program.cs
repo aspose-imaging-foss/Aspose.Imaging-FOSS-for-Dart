@@ -4,7 +4,9 @@ using System.IO;
 using Aspose.Imaging.Foss;
 using static Aspose.Imaging.Foss.Tests.SampleImages;
 
-if (args.Length != 1) throw new ArgumentException("Supply the output Dart fixture path.");
+if (args is not ([_] or [_, "--full"]))
+    throw new ArgumentException("Supply the output Dart fixture path followed by optional --full.");
+bool full = args.Length == 2;
 var png = Png(123, 45);
 byte[] WithChunk(string hex) => [.. png[..33], .. Convert.FromHexString(hex), .. png[33..]];
 var jpeg = Jpeg(513, 257, 12);
@@ -77,15 +79,22 @@ foreach (uint size in new uint[] { 11, 13, 15, 16, 17, 40, 52, 56, 63, 64, 65, 1
 cases.AddRange(WebPCases.Create());
 cases.AddRange(TiffCases.Create());
 cases.AddRange(MetafileCases.Create());
-cases.AddRange(DicomCases.Create());
+cases.AddRange(DicomCases.Create(includePrefixes: !full));
 cases.AddRange(DjVuCases.Create());
 cases.AddRange(HeifCases.Create());
-foreach (var (name, data) in cases.ToArray())
+if (full)
 {
-    if (name is not ("png" or "bmp" or "bmp-core" or "ico" or "psd" or "jpeg" or "gif"
-        or "webp-lossy" or "webp-lossless" or "webp-extended" or "tiff" or "tiff-big-endian"
-        or "emf" or "wmf" or "djvu" or "djvm" or "avif" or "heic-primary")) continue;
-    for (int n = 1; n < data.Length; n++) cases.Add(($"{name}-prefix-{n}", data[..n]));
+    cases = FullCorpus(cases);
+}
+else
+{
+    foreach (var (name, data) in cases.ToArray())
+    {
+        if (name is not ("png" or "bmp" or "bmp-core" or "ico" or "psd" or "jpeg" or "gif"
+            or "webp-lossy" or "webp-lossless" or "webp-extended" or "tiff" or "tiff-big-endian"
+            or "emf" or "wmf" or "djvu" or "djvm" or "avif" or "heic-primary")) continue;
+        for (int n = 1; n < data.Length; n++) cases.Add(($"{name}-prefix-{n}", data[..n]));
+    }
 }
 
 using var writer = new StreamWriter(args[0]) { NewLine = "\n" };
@@ -100,3 +109,33 @@ foreach (var (name, data) in cases)
         $"'{Format(info.Format)}', {Value(info.Width)}, {Value(info.Height)}, {Value(info.BitDepth)}, {Value(info.FrameCount)}),");
 }
 writer.WriteLine("];");
+
+static List<(string Name, byte[] Data)> FullCorpus(List<(string Name, byte[] Data)> seeds)
+{
+    var result = new List<(string, byte[])>();
+    var seen = new HashSet<string>(StringComparer.Ordinal);
+    void Add(string name, byte[] data)
+    {
+        if (seen.Add(Convert.ToBase64String(data))) result.Add((name, data));
+    }
+
+    // Prefer the original fixture name when multiple inputs produce the same bytes.
+    foreach (var (name, data) in seeds) Add(name, data);
+    foreach (var (name, data) in seeds)
+    {
+        for (int i = 0; i < data.Length; i++)
+        {
+            Add($"{name}-prefix-{i}", data[..i]);
+            var changed = (byte[])data.Clone();
+            changed[i] ^= 0xff;
+            Add($"{name}-invert-{i}", changed);
+        }
+
+        // Check detection priority when a second signature appears at offset 128.
+        var overlap = new byte[132];
+        Array.Copy(data, overlap, Math.Min(128, data.Length));
+        "DICM"u8.CopyTo(overlap.AsSpan(128));
+        Add($"{name}-with-dicom", overlap);
+    }
+    return result;
+}

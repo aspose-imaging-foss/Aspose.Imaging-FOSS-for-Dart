@@ -1,0 +1,64 @@
+name: Dart CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  vm:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        sdk: ['3.3.0', stable]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: ${{ matrix.sdk }}
+      - run: dart pub get --offline
+      - if: matrix.sdk == 'stable'
+        run: dart format --output=none --set-exit-if-changed lib example test/*.dart
+      - run: dart analyze --fatal-infos
+      - run: dart run test/reference_test.dart
+      - run: dart run test/stream_test.dart
+      - run: dart run test/file_test.dart
+
+  differential:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: dart
+      - uses: actions/checkout@v4
+        with:
+          repository: aspose-imaging-foss/Aspose.Imaging-FOSS-for-.NET
+          ref: 0f8899ff8372f6fd5b0d374a1c6b532b7c4cf92f
+          path: Aspose.Imaging.Foss
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: dart-lang/setup-dart@v1
+      - name: Compare Dart VM and Chrome with C#
+        working-directory: dart
+        run: |
+          dart pub get --offline
+          bash tool/verify_full.sh
+
+  package:
+    needs: [vm, differential]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+      - run: bash tool/package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aspose_imaging_foss
+          path: build/aspose_imaging_foss-*.tar.gz
+          if-no-files-found: error

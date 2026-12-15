@@ -5,7 +5,7 @@ using static Aspose.Imaging.Foss.Tests.SampleImages;
 
 internal static class DicomCases
 {
-    public static IEnumerable<(string Name, byte[] Data)> Create()
+    public static IEnumerable<(string Name, byte[] Data)> Create(bool includePrefixes)
     {
         var header = Dicom();
         var full = DicomWithPixelInfo(513, 1025, 16);
@@ -46,8 +46,16 @@ internal static class DicomCases
                 .UInt16LE(0).UInt32LE(10).Bytes(columns).ToArray();
             yield return ($"dicom-skip-{vr}", [.. header, .. rows, .. element, .. bits]);
         }
-        for (int length = 133; length < full.Length; length++)
-            yield return ($"dicom-prefix-{length}", full[..length]);
+        if (includePrefixes)
+        {
+            for (int length = 133; length < full.Length; length++)
+                yield return ($"dicom-prefix-{length}", full[..length]);
+        }
+        else
+        {
+            // The full generator expands this seed at every byte boundary.
+            yield return ("dicom-explicit", full);
+        }
     }
 
     private static byte[] WithUid(string uid) =>

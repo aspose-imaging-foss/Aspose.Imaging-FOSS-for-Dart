@@ -2,15 +2,17 @@
 
 A pure Dart port of the C# ImageProbe for reading image metadata from headers. It supports all 14 upstream formats using only Dart SDK libraries. Byte arrays and streams work on native and web targets. Local file paths are available on platforms with `dart:io`.
 
-## Using the local package
+## Installation
 
-Add a path dependency in your application's `pubspec.yaml` when the two repositories share a parent directory.
+Use Dart 3.3 or later in the 3.x series. Clone this repository or extract the package archive into a directory next to your application. Add a path dependency in your application's `pubspec.yaml` and run `dart pub get`.
 
 ```yaml
 dependencies:
   aspose_imaging_foss:
     path: ../Aspose.Imaging-FOSS-for-Dart
 ```
+
+## Reading metadata
 
 ```dart
 import 'dart:typed_data';
@@ -22,7 +24,7 @@ void inspect(Uint8List bytes) {
 }
 ```
 
-Use `ImageProbe.detectFormat(bytes)` for signature detection alone. Unrecognized input returns `ImageFormat.unknown`. A truncated header can still identify the format. Unavailable metadata fields are null.
+Use `ImageProbe.detectFormat(bytes)` for signature detection alone. Unrecognized input returns `ImageFormat.unknown`. A truncated header can still identify the format. Unavailable metadata fields are null. Run `dart run example/example.dart` from the package directory to try a one-pixel PNG.
 
 ## Files and streams
 
@@ -92,9 +94,11 @@ Future<ImageInfo> inspectFileImage(FileImage image) =>
 | 7 (implemented) | DICOM transfer syntaxes and pixel metadata |
 | 8 (implemented) | AVIF and HEIC container boxes and primary-image properties |
 | 9 (implemented) | File and stream entry points, asynchronous reads and Flutter integration examples |
-| 10 | Full differential corpus, browser and VM CI, and release packaging |
+| 10 (implemented) | Full differential corpus, browser and VM CI, and release packaging |
 
 ## Verification
+
+The quick checks use 1,217 checked-in cases and require only the Dart SDK. CI runs them on Dart 3.3.0 and the stable SDK.
 
 ```sh
 dart pub get --offline
@@ -114,10 +118,25 @@ dart compile js test/stream_test.dart -o build/stream.js
 node -e "globalThis.self = globalThis; require('./build/stream.js')"
 ```
 
-Reference inputs and expected values come from the [C# implementation](https://github.com/aspose-imaging-foss/Aspose.Imaging-FOSS-for-.NET/tree/0f8899ff8372f6fd5b0d374a1c6b532b7c4cf92f). To regenerate them, place a checkout at that revision in the sibling directory `Aspose.Imaging.Foss` and use the .NET 10 SDK:
+### Full comparison with C#
+
+Place a checkout of the [C# reference](https://github.com/aspose-imaging-foss/Aspose.Imaging-FOSS-for-.NET/tree/0f8899ff8372f6fd5b0d374a1c6b532b7c4cf92f) at that revision in the sibling directory `Aspose.Imaging.Foss`. With the .NET 10 SDK, a stable Dart SDK and Chrome installed, run the following on Linux. Set `CHROME_BIN` if the Chrome executable has a different name.
+
+```sh
+dart pub get --offline
+bash tool/verify_full.sh
+```
+
+The script regenerates the quick fixtures and compares them byte for byte with the checked-in file. It then generates 28,156 distinct inputs under `build/full/`, including every prefix, single-byte inversions and competing DICOM signatures. The VM checks bytes, offset views, streams and both file APIs. Headless Chrome runs the byte and stream checks compiled to JavaScript. Each check compares the available format, dimensions, bit depth and frame count with the C# results.
+
+To intentionally refresh the quick fixtures after updating the reference, run:
 
 ```sh
 dotnet run --project tool/reference -- test/fixtures/reference.dart
 ```
+
+## Packaging
+
+From a clean checkout on Linux with GNU tar and access to pub.dev, run `bash tool/package.sh`. This validates the package with `dart pub publish --dry-run`, creates `build/aspose_imaging_foss-<version>.tar.gz` and runs the example in a separate application using the extracted archive. The archive includes the library, example, package manifest, README, changelog and license. CI saves the verified archive as a workflow artifact. No publication credentials are needed.
 
 Licensed under the [MIT License](LICENSE).

@@ -1,6 +1,10 @@
 name: aspose_imaging_foss
-description: Read image formats and metadata directly from headers in Dart.
-version: 0.1.0-dev.1
-publish_to: none
+description: Detect 14 image formats and read dimensions, bit depth and frame counts from bytes, streams or local files using pure Dart.
+version: 0.1.0
+repository: https://github.com/aspose-imaging-foss/Aspose.Imaging-FOSS-for-Dart
+topics:
+  - image
+  - metadata
+  - image-size
 environment:
   sdk: '>=3.3.0 <4.0.0'
